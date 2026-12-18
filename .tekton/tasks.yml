@@ -1,0 +1,28 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: cleanup
+spec:
+  steps:
+    - name: cleanup
+      image: python:3.11-slim
+      script: |
+        #!/usr/bin/env bash
+        set -e
+        rm -rf __pycache__ .pytest_cache build dist *.egg-info
+        echo "Cleanup complete"
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: test
+spec:
+  steps:
+    - name: nose-test
+      image: python:3.11-slim
+      script: |
+        #!/usr/bin/env bash
+        set -e
+        pip install --no-cache-dir flake8 nose pytest
+        flake8 . --exit-zero
+        nosetests || pytest
